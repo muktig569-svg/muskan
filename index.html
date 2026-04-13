@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blinkit Clone</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f5f5f5;
+}
+
+/* Navbar */
+
+.navbar{
+background:#0c831f;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 20px;
+}
+
+.logo{
+font-size:24px;
+font-weight:bold;
+}
+
+.search input{
+padding:10px;
+width:300px;
+border:none;
+border-radius:5px;
+}
+
+.cart{
+cursor:pointer;
+}
+
+/* Categories */
+
+.categories{
+display:flex;
+gap:10px;
+padding:10px;
+background:white;
+overflow:auto;
+}
+
+.categories button{
+padding:8px 15px;
+border:none;
+background:#eee;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* Products */
+
+.products{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:white;
+width:200px;
+padding:10px;
+border-radius:10px;
+box-shadow:0 0 5px #ddd;
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:cover;
+}
+
+button{
+background:#0c831f;
+color:white;
+border:none;
+padding:8px;
+border-radius:5px;
+cursor:pointer;
+width:100%;
+}
+
+/* Cart */
+
+.cartBox{
+position:fixed;
+right:0;
+top:0;
+width:300px;
+height:100%;
+background:white;
+box-shadow:0 0 10px black;
+padding:15px;
+display:none;
+overflow:auto;
+}
+
+/* Login */
+
+.login{
+position:fixed;
+top:30%;
+left:40%;
+background:white;
+padding:20px;
+display:none;
+box-shadow:0 0 10px black;
+}
+
+.footer{
+background:#222;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<div class="navbar">
+
+<div class="logo">Blinkit</div>
+
+<div class="search">
+<input placeholder="Search" onkeyup="searchProduct(this.value)">
+</div>
+
+<div>
+<span onclick="openLogin()">Login</span>
+|
+<span onclick="openCart()">Cart (<span id="count">0</span>)</span>
+</div>
+
+</div>
+
+<!-- Categories -->
+
+<div class="categories">
+
+<button onclick="showCategory('groceries')">Grocery</button>
+<button onclick="showCategory('fragrances')">Healthcare</button>
+<button onclick="showCategory('skincare')">Beauty</button>
+<button onclick="showCategory('home-decoration')">Household</button>
+<button onclick="showCategory('tops')">Clothes</button>
+<button onclick="showCategory('womens-dresses')">Fashion</button>
+
+</div>
+
+<div class="products" id="products"></div>
+
+<!-- Cart -->
+
+<div class="cartBox" id="cartBox">
+
+<h3>Your Cart</h3>
+
+<div id="cartItems"></div>
+
+<h3>Total ₹<span id="total">0</span></h3>
+
+<button onclick="checkout()">Checkout</button>
+
+</div>
+
+<!-- Login -->
+
+<div class="login" id="login">
+
+<h3>Login</h3>
+
+<input placeholder="Username"><br><br>
+<input placeholder="Password"><br><br>
+
+<button onclick="closeLogin()">Login</button>
+
+</div>
+
+<!-- Footer -->
+
+<div class="footer">
+
+<h3>Blinkit</h3>
+<p>About | Contact | Help</p>
+
+</div>
+
+<script>
+
+let products=[]
+let cart=[]
+
+// Fetch API
+
+fetch("https://dummyjson.com/products")
+.then(res=>res.json())
+.then(data=>{
+
+products=data.products
+
+showProducts(products)
+
+})
+
+// Show Products
+
+function showProducts(data){
+
+let html=""
+
+data.slice(0,20).forEach(p=>{
+
+html+=`
+
+<div class="card">
+
+<img src="${p.thumbnail}">
+
+<h4>${p.title}</h4>
+
+<p>₹${p.price*80}</p>
+
+<button onclick="addCart('${p.title}',${p.price*80})">
+
+Add
+
+</button>
+
+</div>
+
+`
+
+})
+
+document.getElementById("products").innerHTML=html
+
+}
+
+// Category
+
+function showCategory(cat){
+
+let filtered=products.filter(p=>p.category==cat)
+
+showProducts(filtered)
+
+}
+
+// Search
+
+function searchProduct(val){
+
+let filtered=products.filter(p=>
+
+p.title.toLowerCase().includes(val.toLowerCase())
+
+)
+
+showProducts(filtered)
+
+}
+
+// Cart
+
+function addCart(name,price){
+
+cart.push({name,price})
+
+document.getElementById("count").innerText=cart.length
+
+showCart()
+
+}
+
+function openCart(){
+
+document.getElementById("cartBox").style.display="block"
+
+showCart()
+
+}
+
+function showCart(){
+
+let html=""
+let total=0
+
+cart.forEach(p=>{
+
+total+=p.price
+
+html+=`
+
+<p>${p.name} ₹${p.price}</p>
+
+`
+
+})
+
+document.getElementById("cartItems").innerHTML=html
+
+document.getElementById("total").innerText=total
+
+}
+
+// Checkout
+
+function checkout(){
+
+alert("Order Placed Successfully")
+
+cart=[]
+showCart()
+
+}
+
+// Login
+
+function openLogin(){
+
+document.getElementById("login").style.display="block"
+
+}
+
+function closeLogin(){
+
+document.getElementById("login").style.display="none"
+
+}
+
+</script>
+
+</body>
+
+</html>
